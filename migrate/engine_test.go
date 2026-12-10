@@ -14,12 +14,12 @@ var sampleMigrations = fstest.MapFS{
 			`CREATE TABLE IF NOT EXISTS test.table1 (
 				id uuid PRIMARY KEY,
 				value text
-			);`),
+			);` + "\n"),
 	},
 }
 
 func TestRunMigrations(t *testing.T) {
-	t.Run("migrations run successfully", func(t *testing.T) {
+	t.Run("migration with trailing newline runs successfully", func(t *testing.T) {
 		cass, session, err := testutil.StartCassandraContainer(t.Context(), t)
 		if err != nil {
 			t.Fatalf("failed to start Cassandra container: %v", err)
@@ -31,6 +31,10 @@ func TestRunMigrations(t *testing.T) {
 
 		if err := RunMigrations(t.Context(), "test", session, sampleMigrations); err != nil {
 			t.Fatalf("failed to run migrations: %v", err)
+		}
+
+		if err := RunMigrations(t.Context(), "test", session, sampleMigrations); err != nil {
+			t.Fatalf("failed to rerun migrations: %v", err)
 		}
 
 		m := make(map[string]any)

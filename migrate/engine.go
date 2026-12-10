@@ -128,13 +128,13 @@ func RunMigrations(ctx context.Context, keyspace string, session *gocql.Session,
 			stmts[len(stmts)-1] = append(stmts[len(stmts)-1], migration.contents[i])
 		}
 
-		for i := 0; i < len(stmts); i++ {
-			if len(stmts[i]) == 0 {
+		for _, fragment := range stmts {
+			statement := string(fragment)
+			if strings.TrimSpace(statement) == "" {
 				continue
 			}
 
-			// TODO(tjons): trim whitespace here
-			migrateErr := session.Query(string(stmts[i])).
+			migrateErr := session.Query(statement).
 				SetKeyspace(keyspace).
 				Consistency(gocql.Quorum).
 				ExecContext(ctx)
