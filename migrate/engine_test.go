@@ -11,7 +11,7 @@ import (
 var sampleMigrations = fstest.MapFS{
 	"001_create_table.cql": &fstest.MapFile{
 		Data: []byte(
-			`CREATE TABLE IF NOT EXISTS test.table1 (
+			`CREATE TABLE test.table1 (
 				id uuid PRIMARY KEY,
 				value text
 			);` + "\n"),
